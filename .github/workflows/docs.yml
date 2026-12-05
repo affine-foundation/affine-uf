@@ -1,0 +1,48 @@
+name: Documentation
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the repository Rust toolchain
+        run: rustup show
+      - name: Build Rust API documentation
+        working-directory: uf
+        run: cargo doc --locked --no-deps -p affine-abi -p affine-uf
+      - name: Assemble the Pages site
+        run: |
+          cp docs/index.html target/s390x-unknown-none-softfloat/doc/index.html
+          touch target/s390x-unknown-none-softfloat/doc/.nojekyll
+      - name: Upload Pages site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/s390x-unknown-none-softfloat/doc
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

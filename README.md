@@ -53,6 +53,14 @@ Target integration tests live in the Affine kernel repository.
 See [Affine's architecture reference](https://assembler-0.github.io/affine/architecture/)
 for the kernel interface contract.
 
+## API documentation
+
+[Kernel ABI and userspace library reference](https://assembler-0.github.io/affine-uf/).
+
+Generate both Rust API references locally with
+`cd uf && cargo doc --locked --no-deps -p affine-abi -p affine-uf`.
+The output is in `target/s390x-unknown-none-softfloat/doc/` at the workspace root.
+
 ## License
 
 Apache 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
