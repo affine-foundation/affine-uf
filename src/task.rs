@@ -1,15 +1,36 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 assembler-0
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum TaskState {
+    Open = 0,
+    Closing = 1,
+    Closed = 2,
+}
+
+impl TaskState {
+    pub const fn from_raw(raw: u8) -> Option<Self> {
+        match raw {
+            0 => Some(Self::Open),
+            1 => Some(Self::Closing),
+            2 => Some(Self::Closed),
+            _ => None,
+        }
+    }
+}
+
+#[cfg(feature = "userspace")]
 use crate::syscall::call;
-use affine_abi::{
+#[cfg(feature = "userspace")]
+use crate::{
     object::{Handle, Rights},
     status::StatusCode,
     syscall::{TASK_CLOSE, TASK_CREATE, TASK_INFO, THREAD_CONFIG_TASK},
-    task::TaskState,
     thread::InitialRegisters,
 };
 
+#[cfg(feature = "userspace")]
 pub fn create(
     funding: Handle,
     space: Handle,
@@ -30,6 +51,7 @@ pub fn create(
     Ok(Handle::from_raw(handle))
 }
 
+#[cfg(feature = "userspace")]
 pub fn configure(
     thread: Handle,
     task: Handle,
@@ -50,10 +72,12 @@ pub fn configure(
     Ok(())
 }
 
+#[cfg(feature = "userspace")]
 pub fn close(task: Handle) -> Result<(), StatusCode> {
     call(TASK_CLOSE, task, [0; 4]).map(|_| ())
 }
 
+#[cfg(feature = "userspace")]
 pub fn info(task: Handle) -> Result<(TaskState, u64), StatusCode> {
     let [state, members, reserved] = call(TASK_INFO, task, [0; 4])?;
     let state = u8::try_from(state).ok().and_then(TaskState::from_raw);

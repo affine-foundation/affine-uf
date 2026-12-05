@@ -227,6 +227,16 @@ impl EckdReadRecords {
     }
 }
 
+#[cfg(feature = "userspace")]
+use crate::{object::Handle, status::StatusCode, syscall::DEVICE_QUERY};
+
+/// Read the endpoint's guest-visible interface and supported submission modes.
+#[cfg(feature = "userspace")]
+pub fn query(device: Handle) -> Result<DeviceInfo, StatusCode> {
+    let words = crate::syscall::call(DEVICE_QUERY, device, [0; 4])?;
+    DeviceInfo::from_words(words).ok_or(StatusCode::UNSUPPORTED)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

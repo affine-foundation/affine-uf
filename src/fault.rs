@@ -84,3 +84,27 @@ pub const RETRY: u64 = 0;
 pub const RESUME_WITH_EDITS: u64 = 1;
 pub const LEAVE_STOPPED: u64 = 2;
 pub const TERMINATE: u64 = 3;
+
+#[cfg(feature = "userspace")]
+use crate::{
+    object::{Handle, Rights},
+    status::StatusCode,
+    syscall::FAULT_MAP_RETRY,
+};
+
+/// Fill the missing fault page and retry through the current Thread's reply.
+#[cfg(feature = "userspace")]
+pub fn map_and_retry(
+    reply: u64,
+    space: Handle,
+    region: Handle,
+    offset: u64,
+    rights: Rights,
+) -> Result<(), StatusCode> {
+    crate::syscall::call(
+        FAULT_MAP_RETRY,
+        Handle::from_raw(reply),
+        [space.raw(), region.raw(), offset, u64::from(rights.bits())],
+    )
+    .map(|_| ())
+}

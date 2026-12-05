@@ -22,8 +22,8 @@ area you changed.
 
 | Change | Local check |
 | --- | --- |
-| ABI | `cargo test -p affine-abi` |
-| Userspace library | `cd uf && cargo check` |
+| ABI | `cargo test --locked` |
+| Userspace library | `cargo check --features userspace --target s390x-unknown-none-softfloat -Zbuild-std=core -Zbuild-std-features=compiler-builtins-mem` |
 | Kernel interface behavior | Run the corresponding IPL and userspace suites in Affine using the matching SDK revision |
 
 ## Licensing

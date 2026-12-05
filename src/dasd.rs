@@ -5,7 +5,7 @@
 //! supervisor-provided DMA Region, mapped read-only in the client.
 
 use crate::syscall;
-use affine_abi::{device::EckdReadRecords, object::Handle, status::StatusCode, syscall::PORT_CALL};
+use crate::{device::EckdReadRecords, object::Handle, status::StatusCode, syscall::PORT_CALL};
 
 const READ: u64 = 1;
 const READ_RECORDS: u64 = 2;

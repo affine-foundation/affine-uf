@@ -17,8 +17,7 @@ jobs:
       - name: Install the repository Rust toolchain
         run: rustup show
       - name: Build Rust API documentation
-        working-directory: uf
-        run: cargo doc --locked --no-deps -p affine-abi -p affine-uf
+        run: cargo doc --locked --no-deps --features userspace --target s390x-unknown-none-softfloat -Zbuild-std=core -Zbuild-std-features=compiler-builtins-mem
       - name: Assemble the Pages site
         run: |
           cp docs/index.html target/s390x-unknown-none-softfloat/doc/index.html

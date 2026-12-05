@@ -1,22 +1,25 @@
 # Affine User Foundation
 
-Rust interface crates for Affine and systems built on its kernel, including
-Resilient/OS.
-
-- `affine-abi` defines syscall selectors, statuses, capabilities, IPC records,
-  device interfaces, IPL handoff and other shared layouts. It supports host
-  tooling as well as the kernel and userspace.
-- `affine-uf` provides userspace syscall wrappers, IPC helpers, ART window
-  accessors and device interfaces for s390x. Its public types use `affine-abi`.
+Affine's shared kernel interface and native userspace library for systems
+including Resilient/OS. The crate contains the capability and object types,
+wire records, IPL handoff, syscall selectors, IPC and device interfaces, and
+s390x userspace operations.
 
 ## Using a release
 
-Add the crates required by your application to its Cargo manifest.
+For a host tool or the nucleus, add the shared interface dependency.
 
 ```toml
 [dependencies]
-affine-abi = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.1.0" }
-affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.1.0" }
+affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.2.0" }
+```
+
+Native userspace applications enable the `userspace` feature, which adds
+syscall invocation, ART window access and the native IPC and device helpers.
+
+```toml
+[dependencies]
+affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.2.0", features = ["userspace"] }
 ```
 
 Cargo fetches the sources from the tagged Git revision. Commit the application's
@@ -24,9 +27,9 @@ Cargo fetches the sources from the tagged Git revision. Commit the application's
 The crate release version and the kernel interface version reported by
 `machine_info` are distinct.
 
-For native userspace development, use nightly Rust with `rust-src` and the
-kernel's current target, `s390x-unknown-none-softfloat`. A project's
-`.cargo/config.toml` can select it.
+The consuming project's Cargo configuration selects the target. Native
+applications currently use nightly Rust with `rust-src` and the following
+`.cargo/config.toml` settings.
 
 ```toml
 [build]
@@ -39,27 +42,33 @@ build-std-features = ["compiler-builtins-mem"]
 
 ## Development
 
+Run the portable interface tests on the development host.
+
 ```sh
-cargo test -p affine-abi
-cd uf
-cargo check
+cargo test --locked
 ```
 
-The ABI crate is the default workspace member so that host tests run with
-`cargo test` from the repository root. The userspace crate uses the s390x
-target configuration in `uf/.cargo/config.toml` when built from that directory.
-Target integration tests live in the Affine kernel repository.
+Check the complete native interface on the guest target.
 
+```sh
+cargo check --locked --features userspace --target s390x-unknown-none-softfloat -Zbuild-std=core -Zbuild-std-features=compiler-builtins-mem
+```
+
+Target integration tests live in the Affine kernel repository.
 See [Affine's architecture reference](https://assembler-0.github.io/affine/architecture/)
 for the kernel interface contract.
 
 ## API documentation
 
-[Kernel ABI and userspace library reference](https://assembler-0.github.io/affine-uf/).
+[Affine User Foundation reference](https://assembler-0.github.io/affine-uf/).
 
-Generate both Rust API references locally with
-`cd uf && cargo doc --locked --no-deps -p affine-abi -p affine-uf`.
-The output is in `target/s390x-unknown-none-softfloat/doc/` at the workspace root.
+Generate the complete Rust API reference locally.
+
+```sh
+cargo doc --locked --no-deps --features userspace --target s390x-unknown-none-softfloat -Zbuild-std=core -Zbuild-std-features=compiler-builtins-mem
+```
+
+The output is in `target/s390x-unknown-none-softfloat/doc/affine_uf/`.
 
 ## License
 

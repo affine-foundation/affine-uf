@@ -2,7 +2,7 @@
 // Copyright (C) 2026 assembler-0
 
 use crate::syscall;
-use affine_abi::{
+use crate::{
     ipc::{CapabilityTransfer, LentWindow as LentDescriptor},
     object::{Handle, Rights},
     status::StatusCode,

@@ -2,11 +2,11 @@
 // Copyright (C) 2026 assembler-0
 
 use crate::syscall;
-use affine_abi::{
+use crate::{
     device::{
         CSS_CTC_MAX, CSS_CTC_READ, CSS_CTC_SET_EXTENDED, CSS_CTC_WRITE, CSS_ECKD_READ,
-        CSS_ECKD_READ_RECORDS, CSS_SENSE_ID, DEVICE_ATTENTION, DEVICE_COMPLETE, DMA_FROM_DEVICE, EckdExtent,
-        EckdRead, EckdReadRecords,
+        CSS_ECKD_READ_RECORDS, CSS_SENSE_ID, DEVICE_ATTENTION, DEVICE_COMPLETE, DMA_FROM_DEVICE,
+        EckdExtent, EckdRead, EckdReadRecords,
     },
     object::{Handle, Rights},
     status::StatusCode,
@@ -82,7 +82,13 @@ pub fn ctc_write(device: Handle, bytes: &[u8], timeout_ns: u64) -> Result<u64, S
     if !(1..=CSS_CTC_MAX).contains(&bytes.len()) {
         return Err(StatusCode::INVALID_ARGUMENT);
     }
-    submit(device, CSS_CTC_WRITE, bytes.as_ptr().addr() as u64, bytes.len() as u64, timeout_ns)
+    submit(
+        device,
+        CSS_CTC_WRITE,
+        bytes.as_ptr().addr() as u64,
+        bytes.len() as u64,
+        timeout_ns,
+    )
 }
 
 /// Collect a completed CTC read. A short output buffer preserves the result.
@@ -90,7 +96,12 @@ pub fn ctc_collect(device: Handle, ticket: u64, bytes: &mut [u8]) -> Result<usiz
     let [length, _, _] = syscall::call(
         TRANSFER_QUERY,
         device,
-        [ticket, bytes.as_mut_ptr().addr() as u64, bytes.len() as u64, 0],
+        [
+            ticket,
+            bytes.as_mut_ptr().addr() as u64,
+            bytes.len() as u64,
+            0,
+        ],
     )?;
     Ok(length as usize)
 }
