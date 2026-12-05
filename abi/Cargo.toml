@@ -1,0 +1,10 @@
+[package]
+name = "affine-abi"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Shared Affine kernel ABI and IPL protocol types"
+repository = "https://github.com/assembler-0/affine-uf"
+
+[dependencies]
+bitflags = "2"
