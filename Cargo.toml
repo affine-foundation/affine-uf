@@ -1,10 +1,10 @@
 [package]
 name = "affine-uf"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 license = "Apache-2.0"
 description = "Shared Affine kernel ABI and native userspace library"
-repository = "https://github.com/assembler-0/affine-uf"
+repository = "https://github.com/affine-foundation/affine-uf"
 
 [features]
 default = []

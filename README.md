@@ -5,7 +5,7 @@ including Resilient/OS. The crate contains the capability and object types,
 wire records, syscall selectors, IPC and device interfaces, and
 s390x userspace operations.
 
-The loader-to-nucleus IPL handoff is published by [Affine IPL](https://github.com/assembler-0/affine-ipl).
+The loader-to-nucleus IPL handoff is published by [Affine IPL](https://github.com/affine-foundation/affine-ipl).
 
 ## Using a release
 
@@ -13,7 +13,7 @@ For a host tool or the nucleus, add the shared interface dependency.
 
 ```toml
 [dependencies]
-affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.3.0" }
+affine-uf = { git = "https://github.com/affine-foundation/affine-uf", tag = "v0.3.0" }
 ```
 
 Native userspace applications enable the `userspace` feature, which adds
@@ -21,7 +21,7 @@ syscall invocation, ART window access and the native IPC and device helpers.
 
 ```toml
 [dependencies]
-affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.3.0", features = ["userspace"] }
+affine-uf = { git = "https://github.com/affine-foundation/affine-uf", tag = "v0.3.0", features = ["userspace"] }
 ```
 
 Cargo fetches the sources from the tagged Git revision. Commit the application's
@@ -57,12 +57,12 @@ cargo check --locked --features userspace --target s390x-unknown-none-softfloat 
 ```
 
 Target integration tests live in the Affine kernel repository.
-See [Affine's architecture reference](https://assembler-0.github.io/affine/architecture/)
+See [Affine's architecture reference](https://affine-foundation.github.io/affine/architecture/)
 for the kernel interface contract.
 
 ## API documentation
 
-[Affine User Foundation reference](https://assembler-0.github.io/affine-uf/).
+[Affine User Foundation reference](https://affine-foundation.github.io/affine-uf/).
 
 Generate the complete Rust API reference locally.
 

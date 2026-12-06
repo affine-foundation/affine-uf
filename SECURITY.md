@@ -3,10 +3,10 @@
 Report suspected vulnerabilities privately. This includes failures of kernel
 isolation, capability checks, image authentication, or device and DMA confinement, ...
 
-Use [GitHub private vulnerability reporting](https://github.com/assembler-0/affine-uf/security/advisories/new)
+Use [GitHub private vulnerability reporting](https://github.com/affine-foundation/affine-uf/security/advisories/new)
 if the repository offers **Report a vulnerability**. If that option is
 unavailable, email the maintainer at <diaviekone13@gmail.com> with the subject
-`[Affine security]`. Use [GitHub Issues](https://github.com/assembler-0/affine-uf/issues)
+`[Affine security]`. Use [GitHub Issues](https://github.com/affine-foundation/affine-uf/issues)
 for ordinary bugs.
 
 Include the affected commit or release, the platform and configuration
