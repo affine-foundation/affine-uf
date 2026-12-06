@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 assembler-0
 
-use crate::protocol::{CpuEvidence, CpuInfo, CpuType};
-
 /// Version of the nucleus syscall interface. This is independent of ZXFL's
 /// loader handoff version.
 pub const INTERFACE_VERSION: u64 = 1;
@@ -21,6 +19,53 @@ bitflags::bitflags! {
         /// to query the supported ART window count.
         #[deprecated(note = "query MACHINE_INFO_WINDOW_LIMITS for ART support")]
         const ART_VERIFIED = 1 << 5;
+    }
+}
+
+/// CPU engine identifier in the CPU_TOPOLOGY interface.
+#[repr(transparent)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CpuType(pub u8);
+
+impl CpuType {
+    pub const CP: Self = Self(1);
+    pub const IFL: Self = Self(2);
+    pub const ICF: Self = Self(3);
+    pub const ZIIP: Self = Self(4);
+    pub const ZAAP: Self = Self(5);
+    pub const UNKNOWN: Self = Self(0xFF);
+
+    #[inline]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::CP => "CP",
+            Self::IFL => "IFL",
+            Self::ICF => "ICF",
+            Self::ZIIP => "zIIP",
+            Self::ZAAP => "zAAP",
+            Self::UNKNOWN => "unknown",
+            _ => "?",
+        }
+    }
+}
+
+bitflags::bitflags! {
+    /// Sources contributing CPU topology evidence.
+    #[repr(transparent)]
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+    pub struct CpuEvidence: u8 {
+        const SIGP     = 0x01;
+        const STSI     = 0x02;
+        const FALLBACK = 0x04;
+
+        const _ = !0;
+    }
+}
+
+impl CpuEvidence {
+    /// Whether STSI established the CPU's container identifiers.
+    pub fn has_placement(self) -> bool {
+        self.contains(Self::STSI) && !self.contains(Self::FALLBACK)
     }
 }
 
@@ -92,28 +137,6 @@ pub struct CpuTopology {
 }
 
 impl CpuTopology {
-    pub fn from_handoff(cpu: &CpuInfo) -> Self {
-        let evidence = cpu.topology_evidence;
-        let placement = Self::has_placement(evidence).then_some(CpuPlacement {
-            drawer: cpu.drawer_id,
-            book: cpu.book_id,
-            socket: cpu.socket_id,
-            core_group: cpu.core_id,
-            smt: cpu.smt_id,
-        });
-        Self {
-            address: cpu.cpu_addr,
-            online: false,
-            engine: if placement.is_some() {
-                cpu.kind
-            } else {
-                CpuType::UNKNOWN
-            },
-            evidence,
-            placement,
-        }
-    }
-
     pub fn from_words([flags, placement, reserved]: [u64; 3]) -> Option<Self> {
         let evidence = CpuEvidence::from_bits_retain((flags >> 16) as u8);
         if flags >> 33 != 0 || reserved != 0 || placement >> 40 != 0 {
@@ -125,7 +148,7 @@ impl CpuTopology {
             online: flags & (1 << 32) != 0,
             engine: CpuType((flags >> 24) as u8),
             evidence,
-            placement: Self::has_placement(evidence).then_some(CpuPlacement {
+            placement: evidence.has_placement().then_some(CpuPlacement {
                 drawer,
                 book,
                 socket,
@@ -153,9 +176,5 @@ impl CpuTopology {
             ])
         });
         [flags, placement, 0]
-    }
-
-    fn has_placement(evidence: CpuEvidence) -> bool {
-        evidence.contains(CpuEvidence::STSI) && !evidence.contains(CpuEvidence::FALLBACK)
     }
 }

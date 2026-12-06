@@ -16,7 +16,6 @@ pub mod fault;
 pub mod ipc;
 pub mod machine;
 pub mod object;
-pub mod protocol;
 pub mod status;
 pub mod syscall;
 pub mod task;

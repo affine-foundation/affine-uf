@@ -2,8 +2,10 @@
 
 Affine's shared kernel interface and native userspace library for systems
 including Resilient/OS. The crate contains the capability and object types,
-wire records, IPL handoff, syscall selectors, IPC and device interfaces, and
+wire records, syscall selectors, IPC and device interfaces, and
 s390x userspace operations.
+
+The loader-to-nucleus IPL handoff is published by [Affine IPL](https://github.com/assembler-0/affine-ipl).
 
 ## Using a release
 
@@ -11,7 +13,7 @@ For a host tool or the nucleus, add the shared interface dependency.
 
 ```toml
 [dependencies]
-affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.2.0" }
+affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.3.0" }
 ```
 
 Native userspace applications enable the `userspace` feature, which adds
@@ -19,7 +21,7 @@ syscall invocation, ART window access and the native IPC and device helpers.
 
 ```toml
 [dependencies]
-affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.2.0", features = ["userspace"] }
+affine-uf = { git = "https://github.com/assembler-0/affine-uf", tag = "v0.3.0", features = ["userspace"] }
 ```
 
 Cargo fetches the sources from the tagged Git revision. Commit the application's
