@@ -49,10 +49,52 @@ pub struct CssDeviceInfo {
     pub operational_paths: u8,
 }
 
+/// The result of one bounded subchannel scan. A vacant batch returns the
+/// next cursor in R5 with R3 and R4 zero. All zeroes mark the end.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CssScan {
+    Device(CssDeviceInfo),
+    Continue(u32),
+    End,
+}
+
+impl CssScan {
+    pub const END_CURSOR: u32 = 1 << 18;
+
+    pub const fn words(self) -> [u64; 3] {
+        match self {
+            Self::Device(info) => {
+                let [id, number, paths] = info.words();
+                [id, number | (1 << 16), paths]
+            }
+            Self::Continue(cursor) => [0, 0, cursor as u64],
+            Self::End => [0; 3],
+        }
+    }
+
+    pub const fn from_words([id, number, paths]: [u64; 3]) -> Option<Self> {
+        if number & (1 << 16) != 0 {
+            return match CssDeviceInfo::from_words([id, number & !(1 << 16), paths]) {
+                Some(info) => Some(Self::Device(info)),
+                None => None,
+            };
+        }
+        match (id, number, paths) {
+            (0, 0, 0) => Some(Self::End),
+            (0, 0, next) if next < Self::END_CURSOR as u64 => Some(Self::Continue(next as u32)),
+            _ => None,
+        }
+    }
+}
+
 impl CssDeviceInfo {
+    pub const fn id(self) -> u32 {
+        ((self.set as u32) << 16) | self.subchannel as u32
+    }
+
     pub const fn words(self) -> [u64; 3] {
         [
-            ((self.set as u64) << 16) | self.subchannel as u64,
+            self.id() as u64,
             self.device_number as u64,
             ((self.installed_paths as u64) << 16)
                 | ((self.available_paths as u64) << 8)

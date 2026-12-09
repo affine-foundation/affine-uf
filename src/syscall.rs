@@ -105,6 +105,9 @@ pub const MACHINE_INFO_WINDOW_LIMITS: u64 = 2;
 /// MACHINE_INFO query in R3. Return the maximum object retirement steps
 /// per batch in R3. R4 and R5 return zero.
 pub const MACHINE_INFO_RETIREMENT_LIMITS: u64 = 3;
+/// MACHINE_INFO query in R3. Return the limit on incomplete DAT purge
+/// polls in a single uninterrupted Space edit attempt in R3.
+pub const MACHINE_INFO_DAT_LIMITS: u64 = 4;
 
 /// Return monotonic nanoseconds since IPL in R3.
 pub const TIME_NOW: u64 = 0x1c2;
@@ -295,6 +298,14 @@ pub const DEVICE_SUBMIT_TIMED: u64 = 0x18C;
 /// R2 names a Device with QUERY and R3–R6 are zero. Return the
 /// guest-visible interface and submission modes as `device::DeviceInfo`.
 pub const DEVICE_QUERY: u64 = 0x18D;
+/// R2 names a DeviceInventory with QUERY. R3 is the inclusive CSS cursor
+/// (set << 16 | subchannel), and R4–R6 are zero. Return the scan result
+/// described by `device::CssScan` in R3–R5.
+pub const DEVICE_CSS_SCAN: u64 = 0x18E;
+/// R2 names a DeviceInventory with MANAGE. R3 is the funding Pool, R4
+/// the destination slot, R5 the CSS identity and R6 the expected device
+/// number. Return the new Device handle in R3.
+pub const DEVICE_CSS_ACQUIRE: u64 = 0x18F;
 
 /// Takes no arguments. Return discovered CPUs, online CPUs and the BSP's
 /// logical CPU index in R3 through R5.

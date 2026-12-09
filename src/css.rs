@@ -6,15 +6,50 @@ use crate::{
     device::{
         CSS_CTC_MAX, CSS_CTC_READ, CSS_CTC_SET_EXTENDED, CSS_CTC_WRITE, CSS_ECKD_READ,
         CSS_ECKD_READ_RECORDS, CSS_SENSE_ID, DEVICE_ATTENTION, DEVICE_COMPLETE, DMA_FROM_DEVICE,
-        EckdExtent, EckdRead, EckdReadRecords,
+        CssDeviceInfo, CssScan, EckdExtent, EckdRead, EckdReadRecords,
     },
     object::{Handle, Rights},
     status::StatusCode,
     syscall::{
-        DEVICE_BIND, DEVICE_DERIVE_EXTENT, DEVICE_MAP_DMA, DEVICE_SUBMIT_TIMED, PORT_RECV,
+        DEVICE_BIND, DEVICE_CSS_ACQUIRE, DEVICE_CSS_SCAN, DEVICE_DERIVE_EXTENT, DEVICE_MAP_DMA,
+        DEVICE_SUBMIT_TIMED, PORT_RECV,
         SIGNAL_LABEL, TRANSFER_QUERY,
     },
 };
+
+/// Read the next I/O subchannel. Empty scan batches advance the caller's
+/// cursor without acquiring a Device.
+pub fn next_device(inventory: Handle, cursor: &mut u32) -> Result<Option<CssDeviceInfo>, StatusCode> {
+    loop {
+        let words = syscall::call(DEVICE_CSS_SCAN, inventory, [u64::from(*cursor), 0, 0, 0])?;
+        match CssScan::from_words(words).ok_or(StatusCode::INTERNAL_FAILURE)? {
+            CssScan::Device(info) if info.id() >= *cursor => {
+                *cursor = info.id() + 1;
+                return Ok(Some(info));
+            }
+            CssScan::Continue(next) if next > *cursor => *cursor = next,
+            CssScan::End => {
+                *cursor = CssScan::END_CURSOR;
+                return Ok(None);
+            }
+            _ => return Err(StatusCode::INTERNAL_FAILURE),
+        }
+    }
+}
+
+pub fn acquire(
+    inventory: Handle,
+    pool: Handle,
+    slot: u64,
+    device: CssDeviceInfo,
+) -> Result<Handle, StatusCode> {
+    let [handle, ..] = syscall::call(
+        DEVICE_CSS_ACQUIRE,
+        inventory,
+        [pool.raw(), slot, u64::from(device.id()), u64::from(device.device_number)],
+    )?;
+    Ok(Handle::from_raw(handle))
+}
 
 pub fn submit(
     device: Handle,

@@ -33,6 +33,7 @@ pub enum ObjectType {
     Signal = 8,
     Device = 9,
     Task = 10,
+    DeviceInventory = 11,
 }
 
 impl ObjectType {
@@ -48,6 +49,7 @@ impl ObjectType {
             8 => Some(Self::Signal),
             9 => Some(Self::Device),
             10 => Some(Self::Task),
+            11 => Some(Self::DeviceInventory),
             _ => None,
         }
     }
