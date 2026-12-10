@@ -143,6 +143,8 @@ pub const CSS_CTC_READ: u64 = 7;
 pub const CSS_CTC_WRITE: u64 = 8;
 /// Select extended mode on an identified CTC adapter.
 pub const CSS_CTC_SET_EXTENDED: u64 = 9;
+/// Read one 3390 record's key followed by its data, into a device-write DMA binding.
+pub const CSS_ECKD_READ_KEY_DATA: u64 = 10;
 pub const CSS_CTC_MAX: usize = 3072;
 
 /// Unit status observed without a solicited command.

@@ -5,21 +5,23 @@ use crate::syscall;
 use crate::{
     device::{
         CSS_CTC_MAX, CSS_CTC_READ, CSS_CTC_SET_EXTENDED, CSS_CTC_WRITE, CSS_ECKD_READ,
-        CSS_ECKD_READ_RECORDS, CSS_SENSE_ID, DEVICE_ATTENTION, DEVICE_COMPLETE, DMA_FROM_DEVICE,
-        CssDeviceInfo, CssScan, EckdExtent, EckdRead, EckdReadRecords,
+        CSS_ECKD_READ_KEY_DATA, CSS_ECKD_READ_RECORDS, CSS_SENSE_ID, CssDeviceInfo, CssScan,
+        DEVICE_ATTENTION, DEVICE_COMPLETE, DMA_FROM_DEVICE, EckdExtent, EckdRead, EckdReadRecords,
     },
     object::{Handle, Rights},
     status::StatusCode,
     syscall::{
         DEVICE_BIND, DEVICE_CSS_ACQUIRE, DEVICE_CSS_SCAN, DEVICE_DERIVE_EXTENT, DEVICE_MAP_DMA,
-        DEVICE_SUBMIT_TIMED, PORT_RECV,
-        SIGNAL_LABEL, TRANSFER_QUERY,
+        DEVICE_SUBMIT_TIMED, PORT_RECV, SIGNAL_LABEL, TRANSFER_QUERY,
     },
 };
 
 /// Read the next I/O subchannel. Empty scan batches advance the caller's
 /// cursor without acquiring a Device.
-pub fn next_device(inventory: Handle, cursor: &mut u32) -> Result<Option<CssDeviceInfo>, StatusCode> {
+pub fn next_device(
+    inventory: Handle,
+    cursor: &mut u32,
+) -> Result<Option<CssDeviceInfo>, StatusCode> {
     loop {
         let words = syscall::call(DEVICE_CSS_SCAN, inventory, [u64::from(*cursor), 0, 0, 0])?;
         match CssScan::from_words(words).ok_or(StatusCode::INTERNAL_FAILURE)? {
@@ -46,7 +48,12 @@ pub fn acquire(
     let [handle, ..] = syscall::call(
         DEVICE_CSS_ACQUIRE,
         inventory,
-        [pool.raw(), slot, u64::from(device.id()), u64::from(device.device_number)],
+        [
+            pool.raw(),
+            slot,
+            u64::from(device.id()),
+            u64::from(device.device_number),
+        ],
     )?;
     Ok(Handle::from_raw(handle))
 }
@@ -171,11 +178,33 @@ pub fn map_from_device(
     .map(|[token, ..]| token)
 }
 
+/// Submit a 3390 data read using `read.count` as the DMA capacity.
+/// Completion reports the number of bytes transferred, or zero at CKD EOF.
+/// A longer record is truncated to the supplied capacity.
 pub fn read_3390(device: Handle, read: EckdRead, timeout_ns: u64) -> Result<u64, StatusCode> {
     let bytes = read.encode();
     submit(
         device,
         CSS_ECKD_READ,
+        bytes.as_ptr().addr() as u64,
+        bytes.len() as u64,
+        timeout_ns,
+    )
+}
+
+/// Submit a 3390 read of the key followed by the data.
+/// `read.count` is the combined DMA capacity. Completion reports the combined
+/// byte count. The caller must know the key length to split the result.
+/// A longer record is truncated to the supplied capacity.
+pub fn read_3390_key_data(
+    device: Handle,
+    read: EckdRead,
+    timeout_ns: u64,
+) -> Result<u64, StatusCode> {
+    let bytes = read.encode();
+    submit(
+        device,
+        CSS_ECKD_READ_KEY_DATA,
         bytes.as_ptr().addr() as u64,
         bytes.len() as u64,
         timeout_ns,
